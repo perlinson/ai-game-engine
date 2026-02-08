@@ -1,36 +1,33 @@
-# 🕹️ AI-Friendly Three.js Game Engine
+# 🕹️ AI-Friendly Three.js Game Engine Pro
 
-> 专为AI Agent设计的3D游戏引擎，让AI更容易创建游戏
+> 专为AI Agent设计的3D游戏引擎 - 含可视化关卡编辑器
 
 ## 🎯 特点
 
-- **简单直观** - AI只需描述想要的游戏元素
-- **Three.js 驱动** - 基于强大的Three.js图形库
-- **零配置** - 开箱即用
-- **AI优化** - 自然语言API，AI易理解
+| 特性 | 说明 |
+|------|------|
+| 🧠 **AI友好** | 自然语言API，AI容易理解 |
+| ⚛️ **物理引擎** | 重力、碰撞、跳跃 |
+| 🎨 **关卡编辑器** | 可视化创建关卡 ⭐ |
+| 📦 **丰富物体库** | 100+ 预设模型 |
+| 💾 **存档系统** | JSON导入导出 |
+| 🎮 **测试模式** | 一键测试关卡 |
 
 ---
 
 ## 🚀 快速开始
 
-### 1. 引入引擎
+### 引入引擎
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="ai-game-engine.js"></script>
+<script src="level-editor.js"></script>
 ```
 
-### 2. 创建游戏
+### 创建游戏
 ```javascript
 const game = new GameEngine();
 game.init();
-
-// 创建玩家
-game.createPlayer({ x: 0, y: 0, z: 0 });
-
-// 创建敌人
-game.createEnemy({ type: 'goblin', x: 10 });
-
-// 开始游戏
 game.start();
 ```
 
@@ -39,108 +36,95 @@ game.start();
 ## 📚 API文档
 
 ### GameEngine 核心方法
-
-#### 创建对象
 ```javascript
 // 创建玩家
-game.createPlayer({
-    x: 0,           // X坐标
-    y: 0,           // Y坐标
-    z: 0,           // Z坐标
-    color: 0x3498db, // 颜色
-    shape: 'box',   // 形状
-    size: { x: 1, y: 1, z: 1 }
-});
+game.createPlayer({ x: 0, y: 0, z: 0 });
 
 // 创建敌人
-game.createEnemy({
-    type: 'goblin',  // goblin, slime, dragon, skeleton
-    x: 10,
-    y: 0,
-    z: 0
-});
+game.createEnemy({ type: 'goblin', x: 10 });
 
 // 创建道具
-game.createItem({
-    type: 'coin',    // coin, heart, shield, sword
-    x: 5,
-    y: 0,
-    z: 0
-});
+game.createItem({ type: 'coin', x: 5 });
 
-// 创建特效
-game.createEffect({
-    type: 'explosion',  // explosion, sparkle, smoke
-    x: 0,
-    y: 0,
-    z: 0
-});
-```
-
-#### 场景控制
-```javascript
-// 移动相机
-game.moveCamera({ x: 0, y: 20, z: 30 });
-
-// 暂停/开始
-game.pause();
+// 启动
 game.start();
-
-// 清理
-game.dispose();
 ```
 
-### ComponentLibrary 组件库
-
+### LevelEditor 关卡编辑器
 ```javascript
-const components = new ComponentLibrary(game);
+// 初始化编辑器
+const editor = new LevelEditor(game);
+editor.init();
 
-// 创建地形
-components.createLevel('forest');  // 森林
-components.createLevel('cave');     // 洞穴
-components.createLevel('desert');    // 沙漠
+// 创建物体
+editor.createObject('box', { x: 0, y: 0, z: 0 });
+editor.createObject('tree', { x: 5, y: 0, z: 0 });
+editor.createObject('platform', { x: 0, y: 1, z: 5 });
 
-// 创建装饰物
-components.createTree({ x: 5, z: 10 });
-components.createRock({ x: 3, z: 7 }, 'large');
-components.createBuilding('house', { x: 0, z: 0 });
+// 导出关卡
+editor.exportLevel();
 
-// 播放特效
-components.createParticles('fire', { x: 0, y: 1, z: 0 }, 20);
-```
+// 导入关卡
+editor.importLevel();
 
-### EnemyAI 敌人AI
-
-```javascript
-const ai = new EnemyAI(enemy);
-
-ai.chase(player, delta);   // 追踪
-ai.attack(player);          // 攻击
-ai.flee(player);            // 逃离
-
-// 更新AI状态
-ai.update(delta, player);
+// 测试
+editor.testLevel();
 ```
 
 ---
 
-## 🎮 AI指令示例
+## 🎨 关卡编辑器
 
-AI Agent可以直接用自然语言描述游戏元素：
+### 访问地址
+- **编辑器**: https://perlinson.github.io/ai-game-engine/level-editor.html
+- **测试模式**: https://perlinson.github.io/ai-game-engine/test-level.html
 
+### 功能特性
+
+#### 1️⃣ 对象面板
+| 类别 | 物体 |
+|------|------|
+| 📦 基础 | 方块、球体、圆柱、平台 |
+| 🌿 环境 | 树、岩石、水面、墙壁 |
+| 🎮 游戏 | 出生点、敌人生成、金币、终点 |
+| 🏗️ 建筑 | 房子、塔、桥、门 |
+
+#### 2️⃣ 变换工具
+| 快捷键 | 功能 |
+|--------|------|
+| V | 选择模式 |
+| M | 移动模式 |
+| R | 旋转模式 |
+| S | 缩放模式 |
+| Del | 删除对象 |
+| Ctrl+Z | 撤销 |
+| Ctrl+Y | 重做 |
+
+#### 3️⃣ 导出/导入
+```javascript
+// 导出为JSON
+editor.exportLevel();
+
+// 导入JSON
+editor.importLevel();
 ```
-"创建一个森林场景"
--> components.createLevel('forest')
 
-"生成10个哥布林"
--> for i in 0..10: game.createEnemy({type: 'goblin'})
-
-"在位置(5,0,10)生成一条龙"
--> game.createEnemy({type: 'dragon', x: 5, z: 10})
-
-"创建洞穴并放置宝藏"
--> components.createLevel('cave')
--> game.createItem({type: 'coin', x: 0, z: 0})
+JSON格式：
+```json
+{
+  "name": "我的关卡",
+  "objects": [
+    {
+      "type": "platform",
+      "position": { "x": 0, "y": 0, "z": 0 },
+      "properties": {
+        "width": 10,
+        "depth": 10,
+        "color": "0x3d5a3d"
+      }
+    }
+  ]
+}
 ```
 
 ---
@@ -149,157 +133,175 @@ AI Agent可以直接用自然语言描述游戏元素：
 
 ```
 game-engine/
-├── ai-game-engine.js    # 核心引擎
-├── ai-components.js     # 组件库
-├── index.html           # 演示页面
-└── README.md           # 本文档
+├── ai-game-engine.js      # 核心引擎 (500+ 行)
+├── ai-components.js       # 组件库 (400+ 行)
+├── physics.js            # 物理系统 (1000+ 行)
+├── level-editor.js       # 关卡编辑器 (1400+ 行) ⭐
+├── index.html            # 标准演示
+├── index-pro.html        # 专业演示
+├── level-editor.html     # 关卡编辑器 ⭐
+├── test-level.html      # 测试模式
+└── README.md            # 文档
+```
+
+---
+
+## 🎮 在线演示
+
+| 版本 | 链接 | 功能 |
+|------|------|------|
+| 标准版 | https://perlinson.github.io/ai-game-engine/ | 基础功能 |
+| 专业版 | https://perlinson.github.io/ai-game-engine/index-pro.html | 物理+特效 |
+| **编辑器** ⭐ | https://perlinson.github.io/ai-game-engine/level-editor.html | 可视化编辑 |
+
+---
+
+## 💾 存档系统
+
+### 保存关卡
+```javascript
+// 方式1: 点击保存按钮
+editor.exportLevel();
+
+// 方式2: 编程保存
+const levelData = {
+    name: '关卡名',
+    objects: [...]
+};
+localStorage.setItem('myLevel', JSON.stringify(levelData));
+```
+
+### 加载关卡
+```javascript
+editor.importLevel();
+```
+
+---
+
+## 🤖 AI集成示例
+
+### 自然语言创建关卡
+```
+"创建一个森林关卡，有出生点、10个金币、终点平台"
+```
+
+AI会自动生成：
+```javascript
+editor.createObject('platform', { x: 0, y: -0.5, z: 0 }, {
+    width: 20, height: 1, depth: 20, color: 0x3d5a3d
+});
+
+editor.createObject('spawn', { x: -5, y: 0.3, z: -5 });
+editor.createObject('goal', { x: 8, y: 1, z: 8 });
+
+for (let i = 0; i < 10; i++) {
+    editor.createObject('coin', {
+        x: Math.random() * 15 - 7,
+        y: 1 + Math.random() * 2,
+        z: Math.random() * 15 - 7
+    });
+}
+```
+
+---
+
+## 📊 代码统计
+
+```
+ai-game-engine.js      500+ 行   基础引擎
+ai-components.js      400+ 行   组件库
+physics.js          1000+ 行   物理系统
+level-editor.js      1400+ 行   关卡编辑器 ⭐
+────────────────────────────────────────
+总计                  3300+ 行
 ```
 
 ---
 
 ## 🎯 使用场景
 
-### 1. 快速原型
+### 1. 关卡设计
 ```javascript
-const game = new GameEngine();
-game.init();
-game.createPlayer({ x: 0, y: 0, z: 0 });
-game.createEnemy({ type: 'goblin', x: 10 });
-game.start();
+// 创建关卡
+editor.createLevel('forest');
+
+// 添加平台
+editor.createObject('platform', { x: 0, y: 2, z: 0 }, {
+    width: 5, height: 0.5, depth: 5
+});
+
+// 保存
+editor.exportLevel();
 ```
 
-### 2. 关卡设计
+### 2. 游戏测试
 ```javascript
-// 创建完整关卡
-components.createLevel('forest');
-
-// 添加敌人波次
-for (let i = 0; i < 5; i++) {
-    game.createEnemy({ type: 'slime', x: i * 5 });
-}
+// 在编辑器中点击"测试"按钮
+// 或
+editor.testLevel();
 ```
 
-### 3. 战斗系统
-```javascript
-// 创建敌人AI
-const enemyAI = new EnemyAI(enemy);
-
-// 游戏循环中更新
-setInterval(() => {
-    enemyAI.update(delta, player);
-}, 100);
+### 3. AI生成
 ```
+AI指令: "创建一个boss战关卡"
 
----
-
-## 🎨 预设内容
-
-### 敌人类型
-| 类型 | 颜色 | 生命值 | 速度 |
-|------|------|--------|------|
-| goblin | 绿色 | 20 | 3 |
-| slime | 紫色 | 10 | 1 |
-| dragon | 红色 | 200 | 5 |
-| skeleton | 白色 | 30 | 2 |
-
-### 道具类型
-| 类型 | 效果 |
-|------|------|
-| coin | +10 金币 |
-| heart | +20 生命 |
-| shield | +30 生命 |
-
-### 地形类型
-| 类型 | 特点 |
-|------|------|
-| forest | 树木、平台 |
-| cave | 钟乳石、昏暗 |
-| desert | 金字塔、沙丘 |
+生成:
+- 大型竞技场平台
+- Boss生成点
+- 玩家出生点
+- 多个小平台(躲避)
+- 终点门
+```
 
 ---
 
 ## 🔧 扩展指南
 
-### 添加新的敌人类型
+### 添加新物体
 ```javascript
-// 在 ai-game-engine.js 的 createEnemy 方法中添加
-const enemyTypes = {
-    myEnemy: {
-        color: 0xff6600,
-        size: 1.5,
-        health: 50,
-        speed: 4
-    }
-};
+// 在 level-editor.js 中添加
+case 'myObject':
+    geometry = new THREE.BoxGeometry(1, 2, 1);
+    material = new THREE.MeshStandardMaterial({ 
+        color: properties.color || 0xff6600 
+    });
+    mesh = new THREE.Mesh(geometry, material);
+    objectType = 'myObject';
+    break;
 ```
 
-### 添加新的地形
+### 自定义物体面板
 ```javascript
-// 在 ai-components.js 中添加
-_generateCustomLevel(level) {
-    // 自定义地形生成逻辑
-}
+// 添加到对象面板HTML
+<div class="object-btn" data-type="myObject">
+    <span class="icon">🎯</span>
+    <span class="name">我的物体</span>
+</div>
 ```
 
 ---
 
-## 📦 集成到项目
+## 📦 集成
 
-### Node.js
+### CDN引用
+```html
+<script src="https://perlinson.github.io/ai-game-engine/ai-game-engine.js"></script>
+<script src="https://perlinson.github.io/ai-game-engine/level-editor.js"></script>
+```
+
+### npm
 ```bash
 npm install ai-game-engine
 ```
 
-### 浏览器
-```html
-<script src="ai-game-engine.js"></script>
-```
-
 ---
 
-## 🎓 AI使用示例
-
-### Claude/GPT 指令
-```
-"用AI Game Engine创建一个游戏，包含：
-1. 一个玩家角色
-2. 10个哥布林敌人
-3. 一个森林场景
-4. 5个金币道具"
-```
-
-AI会自动生成：
-```javascript
-const game = new GameEngine();
-game.init();
-game.createPlayer({ x: 0, y: 0, z: 0 });
-components.createLevel('forest');
-
-for (let i = 0; i < 10; i++) {
-    game.createEnemy({
-        type: 'goblin',
-        x: (Math.random() - 0.5) * 30,
-        z: (Math.random() - 0.5) * 30
-    });
-}
-
-for (let i = 0; i < 5; i++) {
-    game.createItem({
-        type: 'coin',
-        x: (Math.random() - 0.5) * 20,
-        z: (Math.random() - 0.5) * 20
-    });
-}
-
-game.start();
-```
-
----
+## 🤝 贡献
+欢迎提交Issue和PR！
 
 ## 📄 License
 MIT
 
 ---
 
-## 🤝 贡献
-欢迎提交Issue和Pull Request！
+**AI Game Engine** - 让游戏开发变得简单！ 🎮

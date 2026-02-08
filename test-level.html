@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 测试关卡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0a0a1a;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* HUD */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .health-bar-container {
+            background: rgba(0,0,0,0.6);
+            padding: 15px 20px;
+            border-radius: 15px;
+            min-width: 200px;
+        }
+        
+        .health-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #27ae60);
+            transition: width 0.3s;
+        }
+        
+        .back-btn {
+            background: rgba(0,0,0,0.6);
+            padding: 15px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(243, 156, 18, 0.8);
+        }
+        
+        /* 消息 */
+        #message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            padding: 40px 60px;
+            border-radius: 20px;
+            font-size: 2rem;
+            text-align: center;
+            z-index: 200;
+            display: none;
+        }
+        
+        #message.show {
+            display: block;
+            animation: popIn 0.3s ease;
+        }
+        
+        @keyframes popIn {
+            from {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 控制说明 */
+        #controls-hint {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container"></div>
+    
+    <!-- HUD -->
+    <div id="hud">
+        <div class="health-bar-container">
+            <div>❤️ 生命</div>
+            <div class="health-bar">
+                <div class="health-fill" id="health-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+        
+        <div class="back-btn" onclick="goBack()">
+            ← 返回编辑器
+        </div>
+    </div>
+    
+    <!-- 消息 -->
+    <div id="message"></div>
+    
+    <!-- 控制说明 -->
+    <div id="controls-hint">
+        🖱️ WASD 移动 | 🖱️ 鼠标拖拽旋转视角 | ⌨️ 空格跳跃
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="ai-game-engine.js"></script>
+    <script src="physics.js"></script>
+    <script>
+        let game;
+        let physics;
+        let player;
+        let playerStats = { health: 100 };
+        let moveState = { w: false, a: false, s: false, d: false };
+        
+        // 加载关卡数据
+        const levelData = JSON.parse(localStorage.getItem('test_level') || '{}');
+        
+        window.onload = async function() {
+            // 等待Three.js加载
+            await new Promise(resolve => {
+                if (typeof THREE !== 'undefined') {
+                    resolve();
+                } else {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                    script.onload = resolve;
+                    document.head.appendChild(script);
+                }
+            });
+            
+            // 初始化游戏
+            game = new GameEngine({
+                container: document.getElementById('game-container'),
+                debug: false
+            });
+            game.init();
+            
+            // 初始化物理
+            physics = new PhysicsWorld(game);
+            physics.start();
+            
+            // 创建玩家
+            player = game.createPlayer({
+                x: -5,
+                y: 0.5,
+                z: -5,
+                color: 0x3498db
+            });
+            
+            // 创建物理体
+            physics.createBody(player, 'box');
+            
+            // 设置相机
+            game.camera.position.set(0, 15, 20);
+            game.camera.lookAt(0, 0, 0);
+            
+            // 加载关卡物体
+            loadLevel(levelData);
+            
+            // 启动
+            game.start();
+            
+            // 游戏循环
+            setInterval(update, 16);
+            
+            console.log('🎮 测试模式已启动!');
+        };
+        
+        function loadLevel(data) {
+            if (!data.objects) return;
+            
+            data.objects.forEach(obj => {
+                const mesh = game.createObject ? game.createObject(obj.type, obj.position) : null;
+                
+                // 如果game没有createObject方法，手动创建
+                if (!mesh && game.createPlatform) {
+                    // 平台
+                    game.createPlatform({
+                        x: obj.position.x,
+                        y: obj.position.y,
+                        z: obj.position.z,
+                        width: obj.properties?.width || 1,
+                        height: obj.properties?.height || 1,
+                        depth: obj.properties?.depth || 1,
+                        color: obj.properties?.color || 0x8b4513
+                    });
+                }
+            });
+        }
+        
+        function update() {
+            // 玩家移动
+            const speed = 0.15;
+            if (moveState.w) player.move(0, 0, -speed);
+            if (moveState.s) player.move(0, 0, speed);
+            if (moveState.a) player.move(-speed, 0, 0);
+            if (moveState.d) player.move(speed, 0, 0);
+            
+            // 相机跟随
+            game.camera.position.x = player.position.x;
+            game.camera.position.z = player.position.z + 15;
+            game.camera.lookAt(player.position);
+            
+            // 检测掉落
+            if (player.position.y < -10) {
+                player.position.set(-5, 1, -5);
+                playerStats.health -= 20;
+                showMessage('💀 掉落伤害!');
+                updateHealth();
+            }
+        }
+        
+        function updateHealth() {
+            document.getElementById('health-fill').style.width = playerStats.health + '%';
+            
+            if (playerStats.health <= 0) {
+                playerStats.health = 0;
+                showMessage('💀 游戏结束!');
+                setTimeout(() => {
+                    playerStats.health = 100;
+                    player.position.set(-5, 1, -5);
+                    updateHealth();
+                }, 2000);
+            }
+        }
+        
+        function showMessage(text) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.classList.add('show');
+            setTimeout(() => msg.classList.remove('show'), 2000);
+        }
+        
+        function goBack() {
+            window.close();
+        }
+        
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (e.key.toLowerCase() === 'w') moveState.w = true;
+            if (e.key.toLowerCase() === 'a') moveState.a = true;
+            if (e.key.toLowerCase() === 's') moveState.s = true;
+            if (e.key.toLowerCase() === 'd') moveState.d = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            if (e.key.toLowerCase() === 'w') moveState.w = false;
+            if (e.key.toLowerCase() === 'a') moveState.a = false;
+            if (e.key.toLowerCase() === 's') moveState.s = false;
+            if (e.key.toLowerCase() === 'd') moveState.d = false;
+        });
+    </script>
+</body>
+</html>
