@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕹️ AI Game Engine Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        /* 控制面板 */
+        #controls {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 300px;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #f39c12, #e74c3c);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            margin: 3px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #f39c12, #e74c3c);
+            color: #fff;
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        /* 状态显示 */
+        #status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .health-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #e74c3c, #27ae60);
+            transition: width 0.3s;
+        }
+        
+        /* 快捷指令 */
+        #commands {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+        }
+        
+        #commands h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        .command-hint {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+            padding: 5px 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .command-hint:hover {
+            background: rgba(243, 156, 18, 0.3);
+        }
+        
+        /* 控制说明 */
+        #help {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        /* 游戏日志 */
+        #log {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        #log.show {
+            opacity: 1;
+        }
+        
+        /* 加载动画 */
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(243, 156, 18, 0.3);
+            border-top-color: #f39c12;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        #loading p {
+            margin-top: 20px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载界面 -->
+    <div id="loading">
+        <div class="loader"></div>
+        <p>🎮 正在初始化游戏引擎...</p>
+    </div>
+    
+    <!-- 游戏容器 -->
+    <div id="game-container"></div>
+    
+    <!-- 控制面板 -->
+    <div id="controls">
+        <h1>🕹️ AI Game Engine</h1>
+        
+        <div class="control-group">
+            <label>🎮 预设场景</label>
+            <button class="btn btn-primary" onclick="loadPreset('forest')">🌲 森林</button>
+            <button class="btn btn-primary" onclick="loadPreset('cave')">🪨 洞穴</button>
+            <button class="btn btn-primary" onclick="loadPreset('desert')">🏜️ 沙漠</button>
+        </div>
+        
+        <div class="control-group">
+            <label>👹 生成敌人</label>
+            <button class="btn btn-secondary" onclick="spawnEnemy('goblin')">👺 哥布林</button>
+            <button class="btn btn-secondary" onclick="spawnEnemy('slime')">💧 史莱姆</button>
+            <button class="btn btn-secondary" onclick="spawnEnemy('dragon')">🐉 龙</button>
+            <button class="btn btn-secondary" onclick="spawnEnemy('skeleton')">💀 骷髅</button>
+        </div>
+        
+        <div class="control-group">
+            <label>🎁 生成道具</label>
+            <button class="btn btn-secondary" onclick="spawnItem('coin')">🪙 金币</button>
+            <button class="btn btn-secondary" onclick="spawnItem('heart')">❤️ 爱心</button>
+            <button class="btn btn-secondary" onclick="spawnItem('shield')">🛡️ 护盾</button>
+        </div>
+        
+        <div class="control-group">
+            <label>⚡ 特效</label>
+            <button class="btn btn-secondary" onclick="playEffect('explosion')">💥 爆炸</button>
+            <button class="btn btn-secondary" onclick="playEffect('sparkle')">✨ 闪光</button>
+            <button class="btn btn-secondary" onclick="playEffect('fire')">🔥 火焰</button>
+        </div>
+        
+        <div class="control-group">
+            <button class="btn btn-primary" style="width: 100%;" onclick="resetGame()">🔄 重置游戏</button>
+        </div>
+    </div>
+    
+    <!-- 状态显示 -->
+    <div id="status">
+        <div class="stat-item">
+            <span>❤️ 玩家生命</span>
+            <span id="player-health">100</span>
+        </div>
+        <div class="health-bar">
+            <div class="health-fill" id="health-fill" style="width: 100%;"></div>
+        </div>
+        <div class="stat-item" style="margin-top: 10px;">
+            <span>🪙 金币</span>
+            <span id="coin-count">0</span>
+        </div>
+        <div class="stat-item">
+            <span>👹 敌人</span>
+            <span id="enemy-count">0</span>
+        </div>
+    </div>
+    
+    <!-- 快捷指令 -->
+    <div id="commands">
+        <h3>🤖 AI 指令</h3>
+        <div class="command-hint" onclick="aiCommand('创建一个森林场景，里面有20个哥布林')">
+            🌲 "创建一个森林场景，里面有20个哥布林"
+        </div>
+        <div class="command-hint" onclick="aiCommand('在位置(5,0,10)生成一只龙')">
+            🐉 "在位置(5,0,10)生成一只龙"
+        </div>
+        <div class="command-hint" onclick="aiCommand('创建一个沙漠关卡')">
+            🏜️ "创建一个沙漠关卡"
+        </div>
+        <div class="command-hint" onclick="aiCommand('生成10个史莱姆和5个骷髅')">
+            👹 "生成10个史莱姆和5个骷髅"
+        </div>
+        <div class="command-hint" onclick="aiCommand('创建洞穴地形并放置宝藏')">
+            🪨 "创建洞穴地形并放置宝藏"
+        </div>
+    </div>
+    
+    <!-- 控制说明 -->
+    <div id="help">
+        <div>🖱️ 鼠标拖拽: 旋转视角</div>
+        <div>⌨️ WASD: 移动</div>
+    </div>
+    
+    <!-- 游戏日志 -->
+    <div id="log"></div>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="ai-game-engine.js"></script>
+    <script>
+        // 全局变量
+        let game;
+        let player;
+        let components;
+        let enemyAI = new Map();
+        let playerStats = {
+            health: 100,
+            coins: 0
+        };
+        
+        // 初始化
+        window.onload = async function() {
+            // 加载Three.js
+            await new Promise(resolve => {
+                if (typeof THREE !== 'undefined') {
+                    resolve();
+                } else {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                    script.onload = resolve;
+                    document.head.appendChild(script);
+                }
+            });
+            
+            // 初始化游戏引擎
+            game = new GameEngine({
+                container: document.getElementById('game-container'),
+                debug: false
+            });
+            game.init();
+            
+            // 创建组件库
+            components = new ComponentLibrary(game);
+            
+            // 创建玩家
+            player = game.createPlayer({
+                x: 0,
+                y: 0,
+                z: 0,
+                color: 0x3498db
+            });
+            
+            // 相机跟随玩家
+            game.camera.position.set(0, 15, 25);
+            
+            // 加载默认场景
+            loadPreset('forest');
+            
+            // 隐藏加载界面
+            document.getElementById('loading').style.display = 'none';
+            
+            // 启动游戏循环
+            game.start();
+            
+            // 开始AI更新循环
+            setInterval(updateAI, 100);
+            
+            console.log('🎮 AI Game Engine Demo 已启动!');
+            showLog('游戏已启动！使用左侧按钮或AI指令创建内容');
+        };
+        
+        /**
+         * 🎮 加载预设场景
+         */
+        function loadPreset(type) {
+            game.enemies.forEach(e => e.destroy());
+            game.enemies.clear();
+            enemyAI.clear();
+            
+            switch(type) {
+                case 'forest':
+                    components.createLevel('forest');
+                    showLog('🌲 森林场景已加载');
+                    break;
+                case 'cave':
+                    components.createLevel('cave');
+                    showLog('🪨 洞穴场景已加载');
+                    break;
+                case 'desert':
+                    components.createLevel('desert');
+                    showLog('🏜️ 沙漠场景已加载');
+                    break;
+            }
+            
+            updateUI();
+        }
+        
+        /**
+         * 👹 生成敌人
+         */
+        function spawnEnemy(type) {
+            const enemy = game.createEnemy({
+                type,
+                x: (Math.random() - 0.5) * 20,
+                z: (Math.random() - 0.5) * 20 + 10
+            });
+            
+            // 添加AI
+            const ai = new EnemyAI(enemy);
+            enemyAI.set(enemy.id, ai);
+            
+            showLog(`👹 生成了 ${type}`);
+            updateUI();
+        }
+        
+        /**
+         * 🎁 生成道具
+         */
+        function spawnItem(type) {
+            game.createItem({
+                type,
+                x: (Math.random() - 0.5) * 20,
+                z: (Math.random() - 0.5) * 20
+            });
+            
+            showLog(`🎁 生成了 ${type}`);
+        }
+        
+        /**
+         * ⚡ 播放特效
+         */
+        function playEffect(type) {
+            components.createParticles(
+                type,
+                { x: 0, y: 1, z: 0 },
+                20
+            );
+            showLog(`✨ 播放了 ${type} 特效`);
+        }
+        /**
+         * 🤖 AI指令处理
+         */
+        function aiCommand(command) {
+            command = command.toLowerCase();
+            showLog(`🤖 AI: "${command}"`);
+            
+            // 解析指令
+            if (command.includes('森林')) {
+                loadPreset('forest');
+                const match = command.match(/(\d+)/);
+                const count = match ? parseInt(match[1]) : 5;
+                for (let i = 0; i < count; i++) {
+                    spawnEnemy('goblin');
+                }
+            } else if (command.includes('沙漠')) {
+                loadPreset('desert');
+            } else if (command.includes('洞穴')) {
+                loadPreset('cave');
+            } else if (command.includes('龙')) {
+                spawnEnemy('dragon');
+            } else if (command.includes('史莱姆')) {
+                spawnEnemy('slime');
+            } else if (command.includes('骷髅')) {
+                spawnEnemy('skeleton');
+            } else if (command.includes('宝藏')) {
+                spawnItem('coin');
+                spawnItem('heart');
+                spawnItem('shield');
+            }
+        }
+        
+        /**
+         * 🔄 更新AI
+         */
+        function updateAI() {
+            enemyAI.forEach((ai, id) => {
+                const enemy = game.enemies.get(id);
+                if (enemy && enemy.isAlive && player.isAlive) {
+                    ai.update(0.1, player);
+                    
+                    // 检测碰撞
+                    const distance = enemy.position.distanceTo(player.position);
+                    if (distance < 1.5 && Math.random() < 0.02) {
+                        playerStats.health -= 5;
+                        showLog(`💥 受到 ${enemy.enemyType || '敌人'} 攻击!`);
+                        if (playerStats.health <= 0) {
+                            playerStats.health = 0;
+                            showLog('💀 玩家死亡!');
+                        }
+                        updateUI();
+                    }
+                }
+            });
+            
+            // 检测道具收集
+            game.entities.forEach((item, id) => {
+                if (item.type === 'item' && item.isAlive) {
+                    const distance = item.position.distanceTo(player.position);
+                    if (distance < 1.5) {
+                        if (item.itemType === 'coin') {
+                            playerStats.coins += item.value;
+                            showLog(`🪙 获得 ${item.value} 金币!`);
+                        } else if (item.itemType === 'heart') {
+                            playerStats.health = Math.min(100, playerStats.health + item.value * 20);
+                            showLog(`❤️ 恢复生命!`);
+                        } else if (item.itemType === 'shield') {
+                            playerStats.health = Math.min(100, playerStats.health + 30);
+                            showLog(`🛡️ 获得护盾!`);
+                        }
+                        item.destroy();
+                        game.entities.delete(id);
+                        updateUI();
+                    }
+                }
+            });
+        }
+        
+        /**
+         * 📊 更新UI
+         */
+        function updateUI() {
+            document.getElementById('player-health').textContent = playerStats.health;
+            document.getElementById('health-fill').style.width = playerStats.health + '%';
+            document.getElementById('coin-count').textContent = playerStats.coins;
+            document.getElementById('enemy-count').textContent = game.enemies.size;
+        }
+        
+        /**
+         * 🔄 重置游戏
+         */
+        function resetGame() {
+            playerStats = { health: 100, coins: 0 };
+            game.enemies.forEach(e => e.destroy());
+            game.enemies.clear();
+            enemyAI.clear();
+            game.entities.forEach(e => e.destroy());
+            game.entities.clear();
+            loadPreset('forest');
+            updateUI();
+            showLog('🔄 游戏已重置');
+        }
+        
+        /**
+         * 💬 显示日志
+         */
+        function showLog(message) {
+            const log = document.getElementById('log');
+            log.textContent = message;
+            log.classList.add('show');
+            setTimeout(() => log.classList.remove('show'), 3000);
+        }
+        
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            const speed = 0.3;
+            switch(e.key.toLowerCase()) {
+                case 'w':
+                    player.move(0, 0, -speed);
+                    game.camera.position.z -= speed * 2;
+                    break;
+                case 's':
+                    player.move(0, 0, speed);
+                    game.camera.position.z += speed * 2;
+                    break;
+                case 'a':
+                    player.move(-speed, 0, 0);
+                    game.camera.position.x -= speed * 2;
+                    break;
+                case 'd':
+                    player.move(speed, 0, 0);
+                    game.camera.position.x += speed * 2;
+                    break;
+            }
+            game.camera.lookAt(player.position);
+        });
+    </script>
+</body>
+</html>
