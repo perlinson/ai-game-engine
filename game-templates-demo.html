@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 AI Agent Game Templates</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #e94560, #0f3460);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0aec0;
+        }
+        
+        .templates-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        
+        .template-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #e94560;
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.2);
+        }
+        
+        .template-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        
+        .template-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .template-description {
+            color: #a0aec0;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .template-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .meta-tag {
+            background: rgba(233, 69, 96, 0.2);
+            color: #e94560;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .meta-tag.difficulty {
+            background: rgba(66, 153, 225, 0.2);
+            color: #4299e1;
+        }
+        
+        .meta-tag.time {
+            background: rgba(72, 187, 120, 0.2);
+            color: #48bb78;
+        }
+        
+        .components-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .component {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+        
+        .play-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: linear-gradient(90deg, #e94560, #0f3460);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .play-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.4);
+        }
+        
+        .demo-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 50px;
+        }
+        
+        .demo-title {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+        
+        .demo-canvas {
+            width: 100%;
+            max-width: 800px;
+            height: 500px;
+            background: #1a1a2e;
+            border-radius: 12px;
+            margin: 20px auto;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .control-btn {
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover, .control-btn.active {
+            background: #e94560;
+            border-color: #e94560;
+        }
+        
+        .code-section {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 30px;
+            overflow-x: auto;
+        }
+        
+        .code-section pre {
+            color: #c9d1d9;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #e94560, #4299e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .stat-label {
+            color: #a0aec0;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            color: #a0aec0;
+        }
+        
+        .feature-highlight {
+            background: linear-gradient(90deg, rgba(233, 69, 96, 0.1), rgba(66, 153, 225, 0.1));
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎮 AI Agent Game Templates</h1>
+            <p class="subtitle">快速创建游戏 - 让每个AI Agent都能在30分钟内做出好玩的游戏</p>
+        </header>
+        
+        <div class="stats-bar">
+            <div class="stat">
+                <div class="stat-value">6</div>
+                <div class="stat-label">游戏模板</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">50+</div>
+                <div class="stat-label">预制组件</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">30min</div>
+                <div class="stat-label">快速启动</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">100%</div>
+                <div class="stat-label">开源免费</div>
+            </div>
+        </div>
+        
+        <div class="feature-highlight">
+            ✨ 选择一个模板 → 复制代码 → 粘贴运行 → 你的游戏就做好了！
+        </div>
+        
+        <div class="templates-grid" id="templatesGrid">
+            <!-- 模板卡片将由JS生成 -->
+        </div>
+        
+        <div class="demo-section">
+            <h2 class="demo-title">🎮 实时演示</h2>
+            <p style="color: #a0aec0; margin-bottom: 20px;">点击下方按钮切换不同游戏模板进行演示</p>
+            
+            <div class="controls">
+                <button class="control-btn active" onclick="loadDemo('platformer')">🏃 平台跳跃</button>
+                <button class="control-btn" onclick="loadDemo('shooter')">🎯 射击游戏</button>
+                <button class="control-btn" onclick="loadDemo('puzzle')">🧩 解谜游戏</button>
+                <button class="control-btn" onclick="loadDemo('racing')">🏎️ 赛车竞速</button>
+            </div>
+            
+            <canvas id="demoCanvas" class="demo-canvas"></canvas>
+            
+            <div class="code-section">
+                <h3 style="margin-bottom: 15px;">📝 使用方法</h3>
+                <pre>const generator = new GameTemplateGenerator();
+
+// 1. 查看所有可用模板
+const templates = generator.listTemplates();
+console.log(templates);
+
+// 2. 获取特定模板详情
+const platformer = generator.getTemplate('platformer');
+console.log(platformer.config);
+
+// 3. 根据需求生成定制模板
+const customGame = generator.generateCustomTemplate({
+    genre: 'platformer',
+    isMultiplayer: true,
+    hasAI: true,
+    difficulty: 'hard',
+    features: ['boss-battles', 'co-op-mode']
+});
+console.log(customGame.code);
+
+// 4. 直接运行演示
+loadDemo('platformer');</pre>
+            </div>
+        </div>
+        
+        <footer>
+            <p>🎯 Made for AI Agents | Part of AI Game Engine Project</p>
+            <p style="margin-top: 10px;">快速创建 | 自由扩展 | 无限可能</p>
+        </footer>
+    </div>
+    
+    <script src="ai-game-template-generator.js"></script>
+    <script>
+        // 初始化模板生成器
+        const generator = new GameTemplateGenerator();
+        
+        // 渲染模板卡片
+        function renderTemplates() {
+            const grid = document.getElementById('templatesGrid');
+            const templates = generator.listTemplates();
+            
+            const icons = {
+                'platformer': '🏃',
+                'shooter': '🎯',
+                'action-adventure': '🗡️',
+                'puzzle': '🧩',
+                'roguelike': '🎲',
+                'racing': '🏎️'
+            };
+            
+            grid.innerHTML = templates.map(t => `
+                <div class="template-card" onclick="loadDemo('${t.id}')">
+                    <div class="template-icon">${icons[t.id] || '🎮'}</div>
+                    <div class="template-name">${t.name}</div>
+                    <div class="template-description">
+                        ${generator.getTemplate(t.id).description}
+                    </div>
+                    <div class="template-meta">
+                        <span class="meta-tag">${t.genre}</span>
+                        <span class="meta-tag difficulty">${t.difficulty}</span>
+                        <span class="meta-tag time">⏱️ ${t.estimatedTime}</span>
+                    </div>
+                    <div class="components-preview">
+                        ${generator.getTemplate(t.id).components.slice(0, 5).map(c => 
+                            `<span class="component">${c}</span>`
+                        ).join('')}
+                        ${generator.getTemplate(t.id).components.length > 5 ? 
+                            `<span class="component">+${generator.getTemplate(t.id).components.length - 5} more</span>` : ''}
+                    </div>
+                    <button class="play-btn">🎮 立即体验</button>
+                </div>
+            `).join('');
+        }
+        
+        // 游戏演示变量
+        let currentDemo = null;
+        let gameLoop = null;
+        
+        function loadDemo(templateId) {
+            // 更新按钮状态
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event?.target?.classList.add('active');
+            
+            // 停止之前的游戏
+            if (gameLoop) {
+                cancelAnimationFrame(gameLoop);
+            }
+            
+            const canvas = document.getElementById('demoCanvas');
+            canvas.width = 800;
+            canvas.height = 500;
+            
+            switch(templateId) {
+                case 'platformer':
+                    currentDemo = new PlatformerGame(canvas);
+                    break;
+                case 'shooter':
+                    currentDemo = new ShooterGame(canvas);
+                    break;
+                case 'puzzle':
+                    currentDemo = new PuzzleGame(canvas, 8, 8);
+                    canvas.addEventListener('click', (e) => {
+                        const rect = canvas.getBoundingClientRect();
+                        currentDemo.handleClick(e.clientX - rect.left, e.clientY - rect.top);
+                    });
+                    break;
+                case 'racing':
+                    currentDemo = new RacingGame(canvas);
+                    break;
+            }
+            
+            if (currentDemo && typeof currentDemo.start === 'function') {
+                currentDemo.start();
+            }
+            
+            // 启动渲染循环
+            function loop() {
+                if (currentDemo && typeof currentDemo.render === 'function') {
+                    currentDemo.render();
+                    if (typeof currentDemo.update === 'function') {
+                        currentDemo.update(1/60);
+                    }
+                }
+                gameLoop = requestAnimationFrame(loop);
+            }
+            loop();
+        }
+        
+        // 页面加载时渲染
+        renderTemplates();
+        
+        // 默认加载平台跳跃演示
+        setTimeout(() => loadDemo('platformer'), 500);
+        
+        console.log('🎮 AI Agent Game Templates loaded!');
+        console.log('Available functions:');
+        console.log('- generator.listTemplates()');
+        console.log('- generator.getTemplate(id)');
+        console.log('- generator.generateCustomTemplate(options)');
+    </script>
+</body>
+</html>
